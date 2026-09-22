@@ -1143,6 +1143,14 @@ func (p *PriorityQueue) AddUnschedulablePodIfNotPresent(logger klog.Logger, pInf
 	// We check whether this Pod may change its scheduling result by any of events that happened during scheduling.
 	schedulingHint := p.determineSchedulingHintForInFlightPod(logger, pInfo)
 
+	// Done has to be called before requeueing the pod. Otherwise, a race can happen
+	// when the pod is re-added to activeQ/backoffQ and a concurrent Pop picks it up
+	// before Done is called: Pop finds the UID still in inFlightPods and silently
+	// discards the pod, causing it to be permanently lost from the queue.
+	// The same reasoning applies to pod group members above.
+	p.Done(pInfo.Pod.UID)
+	calledDone = true
+
 	// In this case, we try to requeue this Pod to activeQ/backoffQ.
 	queue := p.requeueEntityWithQueueingStrategy(logger, pInfo, schedulingHint, framework.ScheduleAttemptFailure)
 	logger.V(3).Info("Pod moved to an internal scheduling queue", "pod", klog.KObj(pod), "event", framework.ScheduleAttemptFailure, "queue", queue, "schedulingCycle", podSchedulingCycle, "hint", schedulingHint, "unschedulable plugins", rejectorPlugins)
@@ -1201,7 +1209,7 @@ func (p *PriorityQueue) AddAttemptedPodGroupIfNeeded(logger klog.Logger, pgInfo 
 		return nil
 	}
 	// hadUnschedulableOrErrorPods is true if at least one pod of the pod group in this scheduling cycle was unschedulable or had an error.
-	hadUnschedulableOrErrorPods := hasIntersection(pgInfo.QueuedPodInfos, pendingPods)
+	hadUnschedulableOrErrorPods := hasIntersection(pgInfo, pendingPods)
 
 	rootInfo := p.workloadForest.buildQueuedPodGroupInfo(logger, pgInfo)
 	if rootInfo == nil {
@@ -1281,13 +1289,11 @@ func (p *PriorityQueue) AddAttemptedPodGroupIfNeeded(logger klog.Logger, pgInfo 
 	return nil
 }
 
-// hasIntersection returns true if any pod in slice is present in the map.
-func hasIntersection(m map[fwk.EntityKey][]*framework.QueuedPodInfo, slice []*framework.QueuedPodInfo) bool {
+// hasIntersection returns true if any pod in slice is queued in pgInfo.
+func hasIntersection(pgInfo *framework.QueuedPodGroupInfo, slice []*framework.QueuedPodInfo) bool {
 	uids := sets.New[types.UID]()
-	for _, pInfos := range m {
-		for _, pInfo := range pInfos {
-			uids.Insert(pInfo.Pod.UID)
-		}
+	for pInfo := range pgInfo.ForEachPodInfo() {
+		uids.Insert(pInfo.Pod.UID)
 	}
 
 	for _, pInfo := range slice {
@@ -2102,9 +2108,7 @@ func recordIncomingEntitiesMetrics(targetQueueLabel string, entity framework.Que
 	metrics.SchedulerQueueIncomingPods.WithLabelValues(targetQueueLabel, event).Add(float64(entity.Size()))
 
 	if strategy == nil || targetQueueLabel != strategyToQueueLabel(*strategy) {
-		if entityLabel, ok := metrics.EntityToLabel(entity); ok {
-			metrics.SchedulerQueueIncomingEntities.WithLabelValues(targetQueueLabel, event, entityLabel).Inc()
-		}
+		metrics.SchedulerQueueIncomingEntities.WithLabelValues(targetQueueLabel, event, metrics.EntityTypeToLabel(entity.Type())).Inc()
 	}
 }
 
