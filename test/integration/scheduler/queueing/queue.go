@@ -37,6 +37,7 @@ import (
 	ndf "k8s.io/component-helpers/nodedeclaredfeatures"
 	ndftesting "k8s.io/component-helpers/nodedeclaredfeatures/testing"
 	"k8s.io/component-helpers/storage/volume"
+	"k8s.io/ktesting"
 	configv1 "k8s.io/kube-scheduler/config/v1"
 	fwk "k8s.io/kube-scheduler/framework"
 	"k8s.io/kubernetes/pkg/features"
@@ -46,7 +47,6 @@ import (
 	"k8s.io/kubernetes/pkg/scheduler/framework/plugins/names"
 	st "k8s.io/kubernetes/pkg/scheduler/testing"
 	testutils "k8s.io/kubernetes/test/integration/util"
-	"k8s.io/kubernetes/test/utils/ktesting"
 	"k8s.io/utils/ptr"
 )
 
@@ -2528,7 +2528,7 @@ var CoreResourceEnqueueTestCases = []*CoreResourceEnqueueTestCase{
 			st.MakeNode().Name("fake-node1").Obj(),
 		},
 		InitialPodGroups: []*schedulingapi.PodGroup{
-			st.MakePodGroup().Name("pg1").MinCount(2).WorkloadRef("t", "w").Obj(),
+			st.MakePodGroup().Name("pg1").MinCount(2).WorkloadRef("w", "t").Obj(),
 		},
 		Pods: []*v1.Pod{
 			st.MakePod().Name("pod1").Container("image").PodGroupName("pg1").Obj(),
@@ -2556,7 +2556,7 @@ var CoreResourceEnqueueTestCases = []*CoreResourceEnqueueTestCase{
 			st.MakePod().Name("pod2").Container("image").PodGroupName("pg2").Obj(),
 		},
 		TriggerFn: func(testCtx *testutils.TestContext) (map[fwk.ClusterEvent]uint64, error) {
-			pg := st.MakePodGroup().Name("pg1").MinCount(1).WorkloadRef("t", "w").Obj()
+			pg := st.MakePodGroup().Name("pg1").MinCount(1).WorkloadRef("w", "t").Obj()
 			if _, err := testCtx.ClientSet.SchedulingV1beta1().PodGroups(testCtx.NS.Name).Create(testCtx.Ctx, pg, metav1.CreateOptions{}); err != nil {
 				return nil, fmt.Errorf("failed to create PodGroup %q: %w", pg.Name, err)
 			}

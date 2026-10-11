@@ -54,6 +54,7 @@ import (
 	"k8s.io/client-go/kubernetes/scheme"
 	"k8s.io/client-go/rest"
 	featuregatetesting "k8s.io/component-base/featuregate/testing"
+	"k8s.io/ktesting"
 	"k8s.io/kubernetes/cmd/kube-apiserver/app/options"
 	"k8s.io/kubernetes/pkg/apis/core"
 	"k8s.io/kubernetes/pkg/controlplane"
@@ -62,7 +63,6 @@ import (
 	svcacct "k8s.io/kubernetes/plugin/pkg/admission/serviceaccount"
 	"k8s.io/kubernetes/test/integration/authutil"
 	"k8s.io/kubernetes/test/integration/framework"
-	"k8s.io/kubernetes/test/utils/ktesting"
 )
 
 const (
@@ -2212,7 +2212,7 @@ func checkExpiration(t *testing.T, treq *authenticationv1.TokenRequest, expected
 		t.Errorf("unexpected nil expiration seconds.")
 	}
 	if *treq.Spec.ExpirationSeconds != expectedExpiration {
-		t.Errorf("unexpected expiration seconds.\nsaw:\t%d\nwant:\t%d", treq.Spec.ExpirationSeconds, expectedExpiration)
+		t.Errorf("unexpected expiration seconds.\nsaw:\t%d\nwant:\t%d", *treq.Spec.ExpirationSeconds, expectedExpiration)
 	}
 }
 

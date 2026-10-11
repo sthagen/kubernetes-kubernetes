@@ -48,6 +48,7 @@ type NetworkPolicy struct {
 // PolicyType string describes the NetworkPolicy type
 // This type is beta-level in 1.8
 // +enum
+// +k8s:validation-gen-nolint
 type PolicyType string
 
 const (
@@ -457,6 +458,7 @@ type HTTPIngressRuleValue struct {
 
 // PathType represents the type of path referred to by a HTTPIngressPath.
 // +enum
+// +k8s:validation-gen-nolint
 type PathType string
 
 const (
@@ -594,6 +596,7 @@ type IngressClassSpec struct {
 	// +required
 	// +k8s:alpha(since: "1.38")=+k8s:required
 	// +k8s:alpha(since: "1.38")=+k8s:immutable
+	// +k8s:alpha(since: "1.38")=+k8s:maxBytes=250
 	Controller string `json:"controller,omitempty" protobuf:"bytes,1,opt,name=controller"`
 
 	// parameters is a link to a custom resource containing additional

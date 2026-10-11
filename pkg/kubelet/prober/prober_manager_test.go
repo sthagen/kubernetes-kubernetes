@@ -33,11 +33,11 @@ import (
 	"k8s.io/client-go/tools/record"
 	featuregatetesting "k8s.io/component-base/featuregate/testing"
 	"k8s.io/klog/v2"
+	"k8s.io/ktesting"
 	"k8s.io/kubernetes/pkg/features"
 	kubecontainer "k8s.io/kubernetes/pkg/kubelet/container"
 	"k8s.io/kubernetes/pkg/kubelet/prober/results"
 	"k8s.io/kubernetes/pkg/probe"
-	"k8s.io/kubernetes/test/utils/ktesting"
 )
 
 func init() {
@@ -149,7 +149,6 @@ func TestAddPodContinuesAfterExistingWorker(t *testing.T) {
 }
 
 func testAddPodContinuesAfterExistingWorker(tCtx ktesting.TContext) {
-	defer tCtx.Cancel("test completed")
 	t := tCtx.TB()
 	ctx := tCtx.Context
 

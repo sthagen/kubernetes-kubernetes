@@ -81,6 +81,14 @@ const (
 	// Enables concurrent watch object decoding to avoid starving watch cache when conversion webhook is installed.
 	ConcurrentWatchObjectDecode featuregate.Feature = "ConcurrentWatchObjectDecode"
 
+	// owner: @luxas
+	// kep: https://kep.k8s.io/5681
+	//
+	// Enables conditional authorization, where authorizers can return conditions
+	// (residual expressions) that depend on the request/stored object. These
+	// conditions are enforced during the validating admission phase.
+	ConditionalAuthorization featuregate.Feature = "ConditionalAuthorization"
+
 	// owner: @yedou37
 	//
 	// Skip the timeout fallback to storage when a consistent LIST from cache cannot be served,
@@ -171,6 +179,14 @@ const (
 	//
 	// Enables generating snapshots of watch cache store and using them to serve LIST requests.
 	ListFromCacheSnapshot featuregate.Feature = "ListFromCacheSnapshot"
+
+	// owner: @yongruilin
+	// kep: https://kep.k8s.io/5958
+	//
+	// Enables the "drop=metadata.managedFields" Accept header parameter, which serves
+	// responses with metadata.managedFields omitted. When disabled the parameter is
+	// ignored rather than rejected, and responses are unchanged.
+	ManagedFieldsOptOut featuregate.Feature = "ManagedFieldsOptOut"
 
 	// owner: @aramase @BenTheElder
 	// kep: https://kep.k8s.io/5793
@@ -347,6 +363,10 @@ var defaultVersionedKubernetesFeatureGates = map[featuregate.Feature]featuregate
 		{Version: version.MustParse("1.37"), Default: true, PreRelease: featuregate.Beta},
 	},
 
+	ConditionalAuthorization: {
+		{Version: version.MustParse("1.38"), Default: false, PreRelease: featuregate.Alpha},
+	},
+
 	ConsistentListFromCacheSkipTimeoutFallback: {
 		{Version: version.MustParse("1.37"), Default: false, PreRelease: featuregate.Alpha},
 	},
@@ -397,6 +417,10 @@ var defaultVersionedKubernetesFeatureGates = map[featuregate.Feature]featuregate
 	ListFromCacheSnapshot: {
 		{Version: version.MustParse("1.33"), Default: false, PreRelease: featuregate.Alpha},
 		{Version: version.MustParse("1.34"), Default: true, PreRelease: featuregate.Beta},
+	},
+
+	ManagedFieldsOptOut: {
+		{Version: version.MustParse("1.38"), Default: false, PreRelease: featuregate.Alpha},
 	},
 
 	ManifestBasedAdmissionControlConfig: {
