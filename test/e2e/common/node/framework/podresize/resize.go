@@ -33,6 +33,7 @@ import (
 	"k8s.io/kubectl/pkg/util/podutils"
 	kubeqos "k8s.io/kubernetes/pkg/kubelet/qos"
 	"k8s.io/kubernetes/test/e2e/common/node/framework/cgroups"
+	"k8s.io/kubernetes/test/e2e/common/node/framework/podexec"
 	"k8s.io/kubernetes/test/e2e/framework"
 	e2epod "k8s.io/kubernetes/test/e2e/framework/pod"
 
@@ -78,6 +79,27 @@ func makeResizableContainer(tcInfo ResizableContainerInfo) v1.Container {
 	return tc
 }
 
+func makeResizableInitContainer(tcInfo ResizableContainerInfo) v1.Container {
+	resizePol := getTestResizePolicy(tcInfo)
+	if tcInfo.RestartPolicy == v1.ContainerRestartPolicyAlways {
+		cmdSidecar := "grep Cpus_allowed_list /proc/self/status | cut -f2 && sleep 1d"
+		tc := cgroups.MakeContainerWithResources(tcInfo.Name, tcInfo.Resources, cmdSidecar)
+		tc.ResizePolicy = resizePol
+		if tcInfo.RestartPolicy != "" {
+			tc.RestartPolicy = &tcInfo.RestartPolicy
+		}
+		return tc
+	} else {
+		cmd := "grep Cpus_allowed_list /proc/self/status"
+		tc := cgroups.MakeContainerWithResources(tcInfo.Name, tcInfo.Resources, cmd)
+		tc.ResizePolicy = resizePol
+		if tcInfo.RestartPolicy != "" {
+			tc.RestartPolicy = &tcInfo.RestartPolicy
+		}
+		return tc
+	}
+}
+
 func MakePodWithResizableContainers(ns, name, timeStamp string, tcInfo []ResizableContainerInfo, podResources *v1.ResourceRequirements) *v1.Pod {
 	testInitContainers, testContainers := separateContainers(tcInfo)
 
@@ -111,10 +133,11 @@ func separateContainers(tcInfo []ResizableContainerInfo) ([]v1.Container, []v1.C
 	var initContainers, containers []v1.Container
 
 	for _, ci := range tcInfo {
-		tc := makeResizableContainer(ci)
 		if ci.InitCtr {
+			tc := makeResizableInitContainer(ci)
 			initContainers = append(initContainers, tc)
 		} else {
+			tc := makeResizableContainer(ci)
 			containers = append(containers, tc)
 		}
 	}
@@ -296,7 +319,10 @@ func addResourceList(des, src v1.ResourceList) {
 func VerifyPodContainersCgroupValues(ctx context.Context, f *framework.Framework, pod *v1.Pod, tcInfo []ResizableContainerInfo) error {
 	ginkgo.GinkgoHelper()
 
-	onCgroupv2 := cgroups.IsPodOnCgroupv2Node(f, pod.Name, pod.Spec.Containers[0].Name)
+	onCgroupv2, err := cgroups.IsPodOnCgroupv2Node(ctx, f, pod, pod.Spec.Containers[0].Name)
+	if err != nil {
+		return err
+	}
 
 	var errs []error
 	for _, ci := range tcInfo {
@@ -358,7 +384,7 @@ func verifyOomScoreAdj(ctx context.Context, f *framework.Framework, pod *v1.Pod,
 	expectedOomScoreAdj := strconv.FormatInt(int64(oomScoreAdj), 10)
 
 	return framework.Gomega().Eventually(ctx, framework.HandleRetry(func(ctx context.Context) (error, error) {
-		return cgroups.VerifyOomScoreAdjValue(f, pod, container.Name, expectedOomScoreAdj), nil
+		return cgroups.VerifyOomScoreAdjValue(ctx, f, pod, container.Name, expectedOomScoreAdj), nil
 	})).WithTimeout(framework.PollShortTimeout).Should(gomega.Succeed())
 }
 
@@ -517,4 +543,11 @@ func formatErrors(err error) error {
 		errStrings[i] = err.Error()
 	}
 	return fmt.Errorf("[\n%s\n]", strings.Join(errStrings, ",\n"))
+}
+
+// RunDfInContainer executes `df -m <mountPath>` inside the specified container,
+// retrying exec errors (other than non-zero command exit codes) up to PollShortTimeout.
+func RunDfInContainer(ctx context.Context, f *framework.Framework, podName, containerName, mountPath string) (string, error) {
+	stdout, _, err := podexec.ExecCommandInContainerWithRetry(ctx, f, podName, containerName, "df", "-m", mountPath)
+	return stdout, err
 }

@@ -92,6 +92,7 @@
       "github.com/xeipuuv/gojsonschema": "unmaintained",
       "go.mongodb.org/mongo-driver": "",
       "go.opencensus.io": "unmaintained, https://github.com/census-instrumentation/opencensus-go archive mode",
+      "go.opentelemetry.io/auto/sdk": "unmaintained, https://github.com/open-telemetry/opentelemetry-go-instrumentation archive mode",
       "golang.org/x/exp": "This subrepository holds experimental and deprecated packages",
       "golang.org/x/lint": "unmaintained, archive mode",
       "google.golang.org/api": "cloud dependency",
@@ -150,15 +151,6 @@
       "github.com/google/btree": [
         "github.com/peterbourgon/diskv/v3"
       ],
-      "github.com/google/s2a-go": [
-        "google.golang.org/grpc"
-      ],
-      "github.com/googleapis/enterprise-certificate-proxy": [
-        "google.golang.org/grpc"
-      ],
-      "github.com/googleapis/gax-go/v2": [
-        "google.golang.org/grpc"
-      ],
       "github.com/json-iterator/go": [
         "github.com/prometheus/client_golang"
       ],
@@ -174,13 +166,23 @@
       "github.com/planetscale/vtprotobuf": [
         "google.golang.org/grpc"
       ],
-      "golang.org/x/exp": [
-        "github.com/antlr4-go/antlr/v4",
-        "github.com/google/cel-go",
-        "github.com/grpc-ecosystem/go-grpc-middleware/v2"
-      ],
-      "google.golang.org/api": [
+      "go.opentelemetry.io/auto/sdk": [
+        "go.etcd.io/etcd/server/v3",
+        "go.opentelemetry.io/contrib/instrumentation/github.com/emicklei/go-restful/otelrestful",
+        "go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc",
+        "go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp",
+        "go.opentelemetry.io/otel",
+        "go.opentelemetry.io/otel/exporters/otlp/otlptrace",
+        "go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc",
+        "go.opentelemetry.io/otel/log",
+        "go.opentelemetry.io/otel/metric",
+        "go.opentelemetry.io/otel/sdk",
         "google.golang.org/grpc"
+      ],
+      "golang.org/x/exp": [
+        "cel.dev/cel-go",
+        "github.com/antlr4-go/antlr/v4",
+        "github.com/grpc-ecosystem/go-grpc-middleware/v2"
       ],
       "gopkg.in/yaml.v3": [
         "github.com/coreos/go-semver",
@@ -209,6 +211,7 @@
       "github.com/gogo/protobuf",
       "github.com/golang/protobuf",
       "github.com/google/btree",
+      "go.opentelemetry.io/auto/sdk",
       "golang.org/x/exp"
     ]
   }

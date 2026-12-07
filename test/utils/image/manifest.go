@@ -161,8 +161,6 @@ const (
 	AppArmorLoader
 	// BusyBox image
 	BusyBox
-	// DistrolessIptables Image
-	DistrolessIptables
 	// Etcd image
 	Etcd
 	// InvalidRegistryImage image
@@ -211,13 +209,12 @@ const (
 func initImageConfigs(list RegistryList) (map[ImageID]Config, map[ImageID]Config) {
 	configs := map[ImageID]Config{}
 	configs[AgnhostPrev] = Config{list.PromoterE2eRegistry, "agnhost", "2.55"}
-	configs[Agnhost] = Config{list.PromoterE2eRegistry, "agnhost", "2.66.1"}
+	configs[Agnhost] = Config{list.PromoterE2eRegistry, "agnhost", "2.68.0"}
 	configs[AgnhostPrivate] = Config{list.PrivateRegistry, "agnhost", "2.6"}
 	configs[APIServer] = Config{list.PromoterE2eRegistry, "sample-apiserver", "1.33.8"}
 	configs[AppArmorLoader] = Config{list.PromoterE2eRegistry, "apparmor-loader", "1.6.0"}
 	configs[BusyBox] = Config{list.PromoterE2eRegistry, "busybox", "1.37.0-2"}
-	configs[DistrolessIptables] = Config{list.BuildImageRegistry, "distroless-iptables", "v0.11.0"}
-	configs[Etcd] = Config{list.GcEtcdRegistry, "etcd", "3.7.1-0"}
+	configs[Etcd] = Config{list.GcEtcdRegistry, "etcd", "3.7.3-0"}
 	configs[InvalidRegistryImage] = Config{list.InvalidRegistry, "alpine", "3.1"}
 	configs[IpcUtils] = Config{list.PromoterE2eRegistry, "ipc-utils", "1.4"}
 	configs[GlibcDnsTesting] = Config{list.PromoterE2eRegistry, "glibc-dns-testing", "2.1.1"}
